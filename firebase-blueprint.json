@@ -1,0 +1,533 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private customer banking profile isolated to the authenticated owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the customer.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Full display name of the account holder.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified customer email address.",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "customerCode": {
+          "type": "string",
+          "description": "Internal Meridian customer identifier.",
+          "minLength": 10,
+          "maxLength": 24,
+          "pattern": "^MRD-[0-9]{6}$"
+        },
+        "baseCurrency": {
+          "type": "string",
+          "description": "Primary reporting currency.",
+          "enum": ["USD"]
+        },
+        "initialized": {
+          "type": "boolean",
+          "description": "Whether initial onboarding has been completed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "customerCode",
+        "baseCurrency",
+        "initialized",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BankAccount": {
+      "title": "BankAccount",
+      "description": "Customer deposit or reserve account with integer-cent balance.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Account nickname.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "type": {
+          "type": "string",
+          "description": "Account product classification.",
+          "enum": ["checking", "savings", "vault"]
+        },
+        "accountNumber": {
+          "type": "string",
+          "description": "Formatted account number.",
+          "minLength": 8,
+          "maxLength": 24,
+          "pattern": "^[0-9\\-]+$"
+        },
+        "routingNumber": {
+          "type": "string",
+          "description": "9-digit ABA routing number.",
+          "minLength": 9,
+          "maxLength": 9,
+          "pattern": "^[0-9]{9}$"
+        },
+        "currency": {
+          "type": "string",
+          "description": "ISO currency code.",
+          "enum": ["USD"]
+        },
+        "balanceCents": {
+          "type": "integer",
+          "description": "Current cleared balance in integer cents."
+        },
+        "apyBps": {
+          "type": "integer",
+          "description": "Annual percentage yield in basis points."
+        },
+        "status": {
+          "type": "string",
+          "description": "Account operational state.",
+          "enum": ["active", "frozen", "closed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of account creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "type",
+        "accountNumber",
+        "routingNumber",
+        "currency",
+        "balanceCents",
+        "apyBps",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BankTransaction": {
+      "title": "BankTransaction",
+      "description": "Immutable ledger entry tied to an owned bank account.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "accountId": {
+          "type": "string",
+          "description": "Primary account ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "counterpartyAccountId": {
+          "type": "string",
+          "description": "Optional internal counterparty account ID.",
+          "minLength": 0,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "counterpartyName": {
+          "type": "string",
+          "description": "Merchant, payee, or counterparty account title.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "type": {
+          "type": "string",
+          "description": "Transaction instrument type.",
+          "enum": ["transfer_in", "transfer_out", "deposit", "wire", "card_purchase", "scheduled_payment"]
+        },
+        "category": {
+          "type": "string",
+          "description": "Spending or inflow category.",
+          "enum": [
+            "Payroll",
+            "Internal Transfer",
+            "Wire Settlement",
+            "Software & Cloud",
+            "Travel",
+            "Utilities",
+            "Dining",
+            "Treasury Yield",
+            "Vendor Payout"
+          ]
+        },
+        "direction": {
+          "type": "string",
+          "description": "Credit or debit relative to accountId.",
+          "enum": ["credit", "debit"]
+        },
+        "amountCents": {
+          "type": "integer",
+          "description": "Positive integer transaction amount in cents."
+        },
+        "balanceAfterCents": {
+          "type": "integer",
+          "description": "Resulting account balance in cents after settlement."
+        },
+        "memo": {
+          "type": "string",
+          "description": "Optional reference note.",
+          "minLength": 0,
+          "maxLength": 140
+        },
+        "status": {
+          "type": "string",
+          "description": "Settlement state.",
+          "enum": ["settled", "pending", "reversed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of transaction creation."
+        }
+      },
+      "required": [
+        "ownerId",
+        "accountId",
+        "counterpartyName",
+        "type",
+        "category",
+        "direction",
+        "amountCents",
+        "balanceAfterCents",
+        "memo",
+        "status",
+        "createdAt"
+      ]
+    },
+    "BankCard": {
+      "title": "BankCard",
+      "description": "Virtual or physical debit card linked to a checking account.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "accountId": {
+          "type": "string",
+          "description": "Linked checking account ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "description": "Card label.",
+          "minLength": 2,
+          "maxLength": 48
+        },
+        "cardholderName": {
+          "type": "string",
+          "description": "Name embossed on card.",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "cardFormat": {
+          "type": "string",
+          "description": "Physical or virtual issuance.",
+          "enum": ["virtual", "physical"]
+        },
+        "brand": {
+          "type": "string",
+          "description": "Card network.",
+          "enum": ["Visa", "Mastercard"]
+        },
+        "last4": {
+          "type": "string",
+          "description": "Last 4 digits of PAN.",
+          "minLength": 4,
+          "maxLength": 4,
+          "pattern": "^[0-9]{4}$"
+        },
+        "expiryMonth": {
+          "type": "integer",
+          "description": "Expiration month (1-12)."
+        },
+        "expiryYear": {
+          "type": "integer",
+          "description": "Four-digit expiration year."
+        },
+        "status": {
+          "type": "string",
+          "description": "Card status.",
+          "enum": ["active", "frozen", "cancelled"]
+        },
+        "monthlyLimitCents": {
+          "type": "integer",
+          "description": "Monthly spending cap in cents."
+        },
+        "spentThisMonthCents": {
+          "type": "integer",
+          "description": "Month-to-date spend in cents."
+        },
+        "onlinePayments": {
+          "type": "boolean",
+          "description": "Whether online e-commerce charges are permitted."
+        },
+        "internationalPayments": {
+          "type": "boolean",
+          "description": "Whether cross-border charges are permitted."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of issuance."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "accountId",
+        "label",
+        "cardholderName",
+        "cardFormat",
+        "brand",
+        "last4",
+        "expiryMonth",
+        "expiryYear",
+        "status",
+        "monthlyLimitCents",
+        "spentThisMonthCents",
+        "onlinePayments",
+        "internationalPayments",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Beneficiary": {
+      "title": "Beneficiary",
+      "description": "Saved external recipient for ACH or wire disbursements.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Legal recipient name.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "bankName": {
+          "type": "string",
+          "description": "Receiving financial institution.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "routingNumber": {
+          "type": "string",
+          "description": "9-digit ABA routing number.",
+          "minLength": 9,
+          "maxLength": 9,
+          "pattern": "^[0-9]{9}$"
+        },
+        "accountLast4": {
+          "type": "string",
+          "description": "Last 4 digits of recipient account.",
+          "minLength": 4,
+          "maxLength": 4,
+          "pattern": "^[0-9]{4}$"
+        },
+        "accountType": {
+          "type": "string",
+          "description": "Recipient account type.",
+          "enum": ["checking", "savings"]
+        },
+        "nickname": {
+          "type": "string",
+          "description": "Short label for recipient.",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "bankName",
+        "routingNumber",
+        "accountLast4",
+        "accountType",
+        "nickname",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ScheduledPayment": {
+      "title": "ScheduledPayment",
+      "description": "Recurring automated disbursement linked to a source account.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "accountId": {
+          "type": "string",
+          "description": "Funding account ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recipientName": {
+          "type": "string",
+          "description": "Payee name.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "description": "Ledger category.",
+          "enum": [
+            "Payroll",
+            "Internal Transfer",
+            "Wire Settlement",
+            "Software & Cloud",
+            "Travel",
+            "Utilities",
+            "Dining",
+            "Treasury Yield",
+            "Vendor Payout"
+          ]
+        },
+        "amountCents": {
+          "type": "integer",
+          "description": "Scheduled amount in cents."
+        },
+        "cadence": {
+          "type": "string",
+          "description": "Recurring frequency.",
+          "enum": ["weekly", "monthly", "quarterly"]
+        },
+        "nextRunDate": {
+          "type": "string",
+          "description": "Next execution date YYYY-MM-DD.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Schedule status.",
+          "enum": ["active", "paused"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "accountId",
+        "recipientName",
+        "category",
+        "amountCents",
+        "cadence",
+        "nextRunDate",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Customer private banking profile document."
+    },
+    "/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/BankAccount" },
+      "description": "Customer checking, savings, and treasury vault accounts."
+    },
+    "/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/BankTransaction" },
+      "description": "Append-only financial transaction ledger."
+    },
+    "/cards/{cardId}": {
+      "schema": { "$ref": "#/entities/BankCard" },
+      "description": "Virtual and physical debit cards linked to accounts."
+    },
+    "/beneficiaries/{beneficiaryId}": {
+      "schema": { "$ref": "#/entities/Beneficiary" },
+      "description": "External wire and ACH payees."
+    },
+    "/scheduledPayments/{paymentId}": {
+      "schema": { "$ref": "#/entities/ScheduledPayment" },
+      "description": "Recurring scheduled payments linked to accounts."
+    }
+  }
+}

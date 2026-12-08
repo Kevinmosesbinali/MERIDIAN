@@ -1,0 +1,6 @@
+{
+  "name": "Meridian Bank",
+  "description": "Digital banking platform for checking, high-yield savings, treasury vaults, instant transfers, debit cards, and financial ledger management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
